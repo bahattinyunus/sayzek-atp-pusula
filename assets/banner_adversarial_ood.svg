@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340">
+  <defs>
+    <linearGradient id="bgAdv" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090814"/>
+      <stop offset="50%" stop-color="#0c1526"/>
+      <stop offset="100%" stop-color="#071520"/>
+    </linearGradient>
+    <pattern id="gAdv" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1b304f" stroke-width="0.6" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="340" fill="url(#bgAdv)"/>
+  <rect width="1280" height="340" fill="url(#gAdv)"/>
+  <rect x="20" y="20" width="1240" height="300" rx="12" fill="none" stroke="#1e4976" stroke-width="1.5"/>
+
+  <!-- Left: Red Adversarial Spoofing Waves -->
+  <g transform="translate(65, 115)">
+    <text x="0" y="-12" fill="#f87171" font-family="Consolas, monospace" font-size="12" font-weight="700">ADVERSARIAL PATCH / SPOOF</text>
+    <polyline points="0,55 25,18 45,92 70,22 95,88 120,30 145,80 175,55" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+    <polyline points="0,72 30,40 60,96 90,34 120,90 150,42 175,68" fill="none" stroke="#fb923c" stroke-width="1.6" opacity="0.8"/>
+    <text x="0" y="122" fill="#fca5a5" font-family="Consolas, monospace" font-size="11">OOD SCORE &gt; 0.99 [BLOCKED]</text>
+  </g>
+
+  <!-- Center Hex Shield + Title -->
+  <g transform="translate(310, 170)">
+    <polygon points="0,-64 56,-32 56,32 0,64 -56,32 -56,-32" fill="#0b2434" stroke="#10b981" stroke-width="3"/>
+    <polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="0" y="-4" text-anchor="middle" fill="#10b981" font-family="Consolas, monospace" font-size="14" font-weight="700">OOD</text>
+    <text x="0" y="16" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="12" font-weight="700">SHIELD</text>
+  </g>
+
+  <g transform="translate(415, 108)">
+    <text x="0" y="0" fill="#10b981" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4">AI ASSURANCE &amp; CONTESTED ENVIRONMENT SECURITY</text>
+    <text x="0" y="54" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="2">ADVERSARIAL &amp; OOD SHIELD</text>
+    <text x="0" y="92" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="16">EO/IR Patch Sanitization  •  Mahalanobis OOD Detector  •  Neuro-Symbolic ROE Gate</text>
+    <g transform="translate(0, 120)">
+      <rect x="0" y="0" width="215" height="36" rx="8" fill="#0c2a2a" stroke="#10b981" stroke-width="1.2"/>
+      <text x="107" y="23" text-anchor="middle" fill="#10b981" font-family="Consolas, monospace" font-size="13" font-weight="700">MAHALANOBIS OOD</text>
+      <rect x="235" y="0" width="210" height="36" rx="8" fill="#0c2239" stroke="#00e5ff" stroke-width="1.2"/>
+      <text x="340" y="23" text-anchor="middle" fill="#00e5ff" font-family="Consolas, monospace" font-size="13" font-weight="700">3x3 MEDIAN RECOVERY</text>
+      <rect x="465" y="0" width="215" height="36" rx="8" fill="#2a1d0b" stroke="#ffb300" stroke-width="1.2"/>
+      <text x="572" y="23" text-anchor="middle" fill="#ffb300" font-family="Consolas, monospace" font-size="13" font-weight="700">RULE-01..05 HITL ROE</text>
+    </g>
+  </g>
+</svg>
