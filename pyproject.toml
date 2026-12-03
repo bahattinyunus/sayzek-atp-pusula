@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sayzek-atp-pusula"
-version = "1.0.0"
+version = "1.4.0"
 description = "SAYZEK-ATP-PUSULA: Savunma Sanayii Yapay Zekâ Doktrini, Referans Algoritmalar ve Sistem Mimarisi Rehberi"
 readme = "README.md"
 license = { text = "MIT" }

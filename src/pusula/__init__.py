@@ -1,6 +1,6 @@
 """SAYZEK-ATP-PUSULA: Savunma Sanayii Yapay Zekâ Doktrini ve Referans Algoritma Kütüphanesi."""
 
-__version__ = "1.0.0"
+__version__ = "1.4.0"
 
 from pusula.edge_ai import (
     HARDWARE_PRESETS,
@@ -150,6 +150,29 @@ from pusula.report_generator import (
     generate_system_health_report,
     save_health_report,
 )
+from pusula.sar_and_acoustic import (
+    AcousticRotorDetector,
+    AcousticSignatureResult,
+    ca_cfar_2d_detect,
+    compute_enl,
+    generate_drone_acoustic_signal,
+    generate_synthetic_sar_scene,
+    lee_despeckle_filter,
+)
+from pusula.mumt_stanag import (
+    AssetDomain,
+    HeterogeneousAsset,
+    JointMissionTask,
+    MISB0601Packet,
+    MUMTCoordinator,
+    decode_klv,
+    encode_klv,
+)
+from pusula.dashboard_exporter import (
+    build_dashboard_payload,
+    export_tactical_dashboard,
+    render_tactical_dashboard_html,
+)
 
 __all__ = [
     "__version__",
@@ -257,4 +280,21 @@ __all__ = [
     "SystemHealthReport",
     "generate_system_health_report",
     "save_health_report",
+    "AcousticRotorDetector",
+    "AcousticSignatureResult",
+    "ca_cfar_2d_detect",
+    "compute_enl",
+    "generate_drone_acoustic_signal",
+    "generate_synthetic_sar_scene",
+    "lee_despeckle_filter",
+    "AssetDomain",
+    "HeterogeneousAsset",
+    "JointMissionTask",
+    "MISB0601Packet",
+    "MUMTCoordinator",
+    "decode_klv",
+    "encode_klv",
+    "build_dashboard_payload",
+    "export_tactical_dashboard",
+    "render_tactical_dashboard_html",
 ]

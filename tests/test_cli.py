@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pusula.cli import main
 
 
@@ -17,3 +19,9 @@ def test_cli_demo_commands_succeed() -> None:
         ["roadmap"],
     ):
         assert main(cmd) == 0
+
+
+def test_cli_dashboard_command(tmp_path: Path) -> None:
+    out_file = tmp_path / "dash.html"
+    assert main(["dashboard", "--output", str(out_file)]) == 0
+    assert out_file.exists()

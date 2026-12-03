@@ -50,6 +50,7 @@ from pusula.terrain_nav import TerrainRelativeNavigator, generate_synthetic_dem
 from pusula.isac_sim import OFDMISACSimulator
 from pusula.roe_verifier import NeuroSymbolicROEVerifier, ProposedAction
 from pusula.report_generator import generate_system_health_report
+from pusula.dashboard_exporter import export_tactical_dashboard
 
 
 console = Console()
@@ -370,6 +371,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("assess", help="Örnek profil için SAYZEK olgunluk değerlendirmesini çalıştırır")
     sub.add_parser("vision2035", help="Event-Vision, TRN, ISAC ve Neuro-Symbolic ROE demosunu çalıştırır")
     sub.add_parser("health", help="Tüm alt sistemlerin mühendislik sağlık raporunu üretir")
+    dash_p = sub.add_parser("dashboard", help="Kapalı ağ (Air-Gapped) HTML5 taktik komuta paneli üretir")
+    dash_p.add_argument("--output", default="dashboard/tactical_dashboard.html")
     sub.add_parser("roadmap", help="Geliştirici Olgunluk Modeli (Seviye 1-4) tablosunu gösterir")
     return parser
 
@@ -398,6 +401,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_vision_2035_demo()
     elif args.command == "health":
         run_health_report_demo()
+    elif args.command == "dashboard":
+        out = export_tactical_dashboard(args.output)
+        console.print(f"[green]Air-Gapped HTML5 Taktik Komuta Paneli oluşturuldu:[/green] {out}")
     elif args.command == "roadmap":
         run_roadmap_view()
     else:

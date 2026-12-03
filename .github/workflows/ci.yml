@@ -38,3 +38,12 @@ jobs:
           cmake --build cpp/build
           ./cpp/build/edge_rt_demo
           ctest --test-dir cpp/build --output-on-failure
+
+  rust-safety-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Rust safety-critical unit tests & CLI demo
+        run: |
+          cargo test --manifest-path rust/Cargo.toml
+          cargo run --manifest-path rust/Cargo.toml

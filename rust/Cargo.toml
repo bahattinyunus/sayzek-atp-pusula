@@ -1,0 +1,8 @@
+[package]
+name = "pusula-safety-core"
+version = "0.1.0"
+edition = "2021"
+description = "SAYZEK-ATP-PUSULA safety-critical reference core: CRC-16/CCITT-FALSE telemetry integrity and deterministic ROE verification gate."
+license = "MIT"
+
+[dependencies]
