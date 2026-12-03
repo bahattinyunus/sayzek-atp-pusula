@@ -46,6 +46,27 @@ from pusula.tactical_dss import (
     TacticalWargameEngine,
     WargameScenario,
 )
+from pusula.benchmarks import (
+    ParetoPoint,
+    QuantizationSweepEntry,
+    compute_swap_c_pareto_frontier,
+    export_benchmark_json,
+    quantization_sensitivity_sweep,
+)
+from pusula.mission_sim import (
+    EWEvent,
+    JammingZone,
+    MissionSummary,
+    SwarmMissionSimulator,
+)
+from pusula.opord import (
+    DoctrineCitation,
+    MultiFrameTrackingMetrics,
+    OPORDGenerator,
+    ROEGate,
+    TacticalOPORD,
+    evaluate_eoir_tracking_sequence,
+)
 
 __all__ = [
     "__version__",
@@ -83,4 +104,19 @@ __all__ = [
     "WargameScenario",
     "CourseOfAction",
     "TacticalWargameEngine",
+    "ParetoPoint",
+    "QuantizationSweepEntry",
+    "compute_swap_c_pareto_frontier",
+    "quantization_sensitivity_sweep",
+    "export_benchmark_json",
+    "JammingZone",
+    "EWEvent",
+    "MissionSummary",
+    "SwarmMissionSimulator",
+    "MultiFrameTrackingMetrics",
+    "evaluate_eoir_tracking_sequence",
+    "ROEGate",
+    "DoctrineCitation",
+    "TacticalOPORD",
+    "OPORDGenerator",
 ]
