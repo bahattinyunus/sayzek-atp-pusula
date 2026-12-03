@@ -1,0 +1,258 @@
+"""SAYZEK-ATP-PUSULA Komut Satırı Arayüzü (CLI)."""
+
+from __future__ import annotations
+
+import argparse
+from typing import List, Optional
+import numpy as np
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+from pusula.edge_ai import (
+    HARDWARE_PRESETS,
+    ModelSpec,
+    SWaPCEvaluator,
+    quantize_tensor_int8,
+    simulate_rtos_jitter,
+)
+from pusula.cognitive_ew import (
+    BlindSpectrumAnalyzer,
+    CognitiveJammerAgent,
+    FHSSPredictor,
+    SignalModulation,
+    SyntheticRFGenerator,
+    simulate_ew_engagement_reward,
+)
+from pusula.swarm_autonomy import (
+    DecentralizedConsensusAllocator,
+    MissionTask,
+    SwarmAgent,
+    simulate_gps_denied_trajectory,
+)
+from pusula.eo_ir_targeting import (
+    GimbalPIDController,
+    KalmanTargetTracker,
+    SmallObjectDetector,
+    fuse_eo_ir,
+)
+from pusula.tactical_dss import (
+    AirGappedDoctrineRAG,
+    SyntheticBattlefieldGenerator,
+    TacticalWargameEngine,
+    WargameScenario,
+)
+
+
+console = Console()
+
+
+def run_swap_c_demo() -> None:
+    console.print(Panel("[bold cyan]1. Uçta Bilişim (Edge-AI) & SWaP-C Optimizasyonu[/bold cyan]"))
+    model = ModelSpec(
+        name="Tactical-YOLO-Tiny-EOIR",
+        parameters_m=7.2,
+        gflops=14.8,
+        activation_mb_fp32=64.0,
+        max_latency_ms=15.0,
+        max_power_watts=20.0,
+        max_weight_grams=250.0,
+    )
+    evaluator = SWaPCEvaluator()
+    table = Table(title=f"SWaP-C Karşılaştırması: {model.name}")
+    table.add_column("Donanım")
+    table.add_column("Hassasiyet")
+    table.add_column("Bellek (MB)", justify="right")
+    table.add_column("WCET (ms)", justify="right")
+    table.add_column("FPS", justify="right")
+    table.add_column("Durum")
+
+    for hw_key in ("jetson-orin-nano", "tactical-npu-rtos", "raspberry-pi-5"):
+        hw = HARDWARE_PRESETS[hw_key]
+        for prec in ("FP32", "INT8"):
+            rep = evaluator.evaluate(model, hw, precision=prec, pruning_sparsity=0.3 if prec == "INT8" else 0.0)
+            status = "[green]UYGUN[/green]" if rep.passed else "[red]SINIR AŞIMI[/red]"
+            table.add_row(
+                hw.name,
+                prec,
+                f"{rep.total_memory_mb:.1f}",
+                f"{rep.wcet_ms:.2f}",
+                f"{rep.fps:.1f}",
+                status,
+            )
+    console.print(table)
+
+    rng = np.random.default_rng(42)
+    weights = rng.normal(0.0, 0.5, size=(64, 64)).astype(np.float32)
+    _, _, q_metrics = quantize_tensor_int8(weights, symmetric=True)
+    rtos = simulate_rtos_jitter(nominal_latency_ms=4.2, jitter_std_ms=0.25, deadline_ms=10.0)
+    console.print(
+        f"INT8 Niceleme -> Sıkıştırma: [bold]{q_metrics.compression_ratio}x[/bold], "
+        f"SQNR: [bold]{q_metrics.sqnr_db:.2f} dB[/bold] | "
+        f"RTOS p99: [bold]{rtos['p99_ms']:.2f} ms[/bold], WCET: [bold]{rtos['wcet_ms']:.2f} ms[/bold]"
+    )
+
+
+def run_ew_demo() -> None:
+    console.print(Panel("[bold cyan]2. Bilişsel Elektronik Harp (Cognitive EW)[/bold cyan]"))
+    gen = SyntheticRFGenerator(seed=42)
+    analyzer = BlindSpectrumAnalyzer()
+    agent = CognitiveJammerAgent()
+    rng = np.random.default_rng(42)
+
+    table = Table(title="Kör RF Spektrum Analizi & RL Karşı Tedbir")
+    table.add_column("Gerçek Sinyal")
+    table.add_column("Tahmin")
+    table.add_column("PAPR (dB)", justify="right")
+    table.add_column("Bilinmeyen?")
+    table.add_column("Öğrenilen En İyi Taktik")
+
+    for mod in (
+        SignalModulation.PULSE_RADAR,
+        SignalModulation.LFM_CHIRP,
+        SignalModulation.FHSS,
+        SignalModulation.UNKNOWN_UNKNOWN,
+    ):
+        iq = gen.generate(mod, snr_db=16.0)
+        res = analyzer.analyze(iq)
+        for _ in range(40):
+            tactic = agent.select_tactic(res.predicted_modulation)
+            reward = simulate_ew_engagement_reward(res.predicted_modulation, tactic, rng)
+            agent.update(res.predicted_modulation, tactic, reward)
+        best = agent.best_known_tactic(res.predicted_modulation)
+        table.add_row(
+            mod.value,
+            res.predicted_modulation.value,
+            f"{res.papr_db:.2f}",
+            "[red]EVET[/red]" if res.is_unknown_threat else "Hayır",
+            f"[green]{best.value}[/green]",
+        )
+    console.print(table)
+
+    fhss = FHSSPredictor(num_channels=8)
+    pattern = [1, 5, 2, 7, 1, 5, 2, 7, 1, 5, 2, 7]
+    fhss.fit(pattern)
+    nxt, prob = fhss.predict_next(5)
+    console.print(f"FHSS Atlama Tahmini -> Kanal 5 sonrası beklenen kanal: [bold]{nxt}[/bold] (p={prob:.2f})")
+
+
+def run_swarm_demo() -> None:
+    console.print(Panel("[bold cyan]3. Sürü Zekası & GPS-Denied Navigasyon[/bold cyan]"))
+    agents = [
+        SwarmAgent("IHA-1", np.array([0.0, 0.0]), battery_pct=92.0),
+        SwarmAgent("IHA-2", np.array([120.0, 40.0]), battery_pct=85.0),
+        SwarmAgent("IHA-3", np.array([60.0, 140.0]), battery_pct=78.0),
+    ]
+    tasks = [
+        MissionTask("KESIF-A", np.array([20.0, 30.0]), priority=3.0),
+        MissionTask("ROLE-B", np.array([110.0, 60.0]), priority=2.5),
+        MissionTask("GOZETLEME-C", np.array([75.0, 130.0]), priority=2.0),
+    ]
+    allocator = DecentralizedConsensusAllocator()
+    initial = allocator.allocate(agents, tasks)
+    after_loss = allocator.handle_agent_loss(agents, tasks, lost_agent_id="IHA-1")
+    console.print(f"Başlangıç Konsensüs Dağılımı : {initial}")
+    console.print(f"IHA-1 Kaybı Sonrası Otonom Devir: [yellow]{after_loss}[/yellow]")
+
+    nav = simulate_gps_denied_trajectory(steps=80, seed=42)
+    console.print(
+        f"GPS-Denied Seyrüsefer -> Salt IMU RMSE: [red]{nav['imu_only_rmse_m']:.2f} m[/red] | "
+        f"IMU + V-SLAM EKF RMSE: [green]{nav['fused_vslam_rmse_m']:.2f} m[/green]"
+    )
+
+
+def run_eoir_demo() -> None:
+    console.print(Panel("[bold cyan]4. Elektro-Optik (EO/IR) Füzyon, Tespit ve Takip[/bold cyan]"))
+    gen = SyntheticBattlefieldGenerator(width=128, height=128, seed=7)
+    scene = gen.generate_scene(scene_id="gece_sis_01", num_targets=3, weather="foggy_night")
+    fused = fuse_eo_ir(scene.eo_frame, scene.ir_frame)
+    detector = SmallObjectDetector(threshold_sigma=4.0)
+    dets = detector.detect(fused)
+
+    tracker = KalmanTargetTracker()
+    tracks = tracker.step(dets, dt=0.033)
+    gimbal = GimbalPIDController(frame_width=128, frame_height=128)
+    console.print(
+        f"Sahne: [bold]{scene.scene_id}[/bold] ({scene.weather}) | "
+        f"Gerçek Hedef: {len(scene.annotations)} | Tespit Edilen: [green]{len(dets)}[/green] | "
+        f"Aktif İz: {len(tracks)}"
+    )
+    if tracks:
+        pan, tilt = gimbal.compute_command(tracks[0].x, tracks[0].y)
+        console.print(
+            f"Hedef #{tracks[0].track_id} ({tracks[0].x:.1f}, {tracks[0].y:.1f}) -> "
+            f"Otonom Gimbal Komutu: Pan={pan:.2f}°/s, Tilt={tilt:.2f}°/s"
+        )
+
+
+def run_tactical_demo(query: str = "GPS karıştırmasında sürü seyrüseferi nasıl yapılır?") -> None:
+    console.print(Panel("[bold cyan]5. Kapalı Ağ (Air-Gapped) Doktrin RAG & Harp Oyunu[/bold cyan]"))
+    rag = AirGappedDoctrineRAG()
+    hits = rag.query(query, top_k=2)
+    console.print(f"[bold]Sorgu:[/bold] {query}")
+    for entry, score in hits:
+        console.print(f"  - [{entry.doc_id}] [bold]{entry.title}[/bold] (Skor: {score:.3f})")
+
+    wargame = TacticalWargameEngine()
+    scenario = WargameScenario(friendly_uavs=6, enemy_radars=2, gps_jammed=True, visibility="foggy_night")
+    coas = wargame.evaluate_coas(scenario)
+    best = coas[0]
+    console.print(
+        f"[green]Önerilen Hareket Tarzı:[/green] {best.name} "
+        f"(Başarı: %{best.success_probability * 100:.1f}, Beklenen Kayıp: %{best.expected_attrition * 100:.1f})"
+    )
+
+
+def run_roadmap_view() -> None:
+    table = Table(title="SAYZEK-ATP-PUSULA Geliştirici Olgunluk Modeli")
+    table.add_column("Seviye", style="bold cyan")
+    table.add_column("Rol")
+    table.add_column("Temel Yetkinlikler")
+    table.add_row("Seviye 1", "Araştırmacı", "Python, PyTorch/TF, veri seti eğitimi, doğruluk optimizasyonu")
+    table.add_row("Seviye 2", "Gömülü YZ Mühendisi", "ONNX/TensorRT, INT8/FP16 niceleme, C++17, Jetson/NPU bellek & WCET")
+    table.add_row("Seviye 3", "Sistem Entegratörü", "ROS 2, MAVLink/PX4, EO/IR + Gimbal + Uçuş Kontrolcü kapalı döngü")
+    table.add_row("Seviye 4", "Sistem Mimarı", "Merkeziyetsiz sürü, bilişsel EH, hata toleranslı otonom sistem mimarisi")
+    console.print(table)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pusula",
+        description="SAYZEK-ATP-PUSULA: Savunma Sanayii Yapay Zekâ Doktrini & Referans Simülatör CLI",
+    )
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("demo", help="Tüm 5 stratejik odak alanı demolarını uçtan uca çalıştırır")
+    sub.add_parser("swap-c", help="Edge-AI SWaP-C ve INT8 niceleme analizini çalıştırır")
+    sub.add_parser("ew", help="Bilişsel Elektronik Harp spektrum ve RL demosunu çalıştırır")
+    sub.add_parser("swarm", help="Sürü konsensüs ve GPS-Denied EKF demosunu çalıştırır")
+    sub.add_parser("eoir", help="EO/IR füzyon, küçük hedef tespiti ve gimbal PID demosunu çalıştırır")
+    tactical_p = sub.add_parser("tactical", help="Kapalı ağ doktrin RAG ve harp oyunu COA demosunu çalıştırır")
+    tactical_p.add_argument("--query", default="GPS karıştırmasında sürü seyrüseferi nasıl yapılır?")
+    sub.add_parser("roadmap", help="Geliştirici Olgunluk Modeli (Seviye 1-4) tablosunu gösterir")
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command == "swap-c":
+        run_swap_c_demo()
+    elif args.command == "ew":
+        run_ew_demo()
+    elif args.command == "swarm":
+        run_swarm_demo()
+    elif args.command == "eoir":
+        run_eoir_demo()
+    elif args.command == "tactical":
+        run_tactical_demo(args.query)
+    elif args.command == "roadmap":
+        run_roadmap_view()
+    else:
+        run_swap_c_demo()
+        run_ew_demo()
+        run_swarm_demo()
+        run_eoir_demo()
+        run_tactical_demo()
+        run_roadmap_view()
+    return 0
