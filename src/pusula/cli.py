@@ -42,6 +42,9 @@ from pusula.tactical_dss import (
     TacticalWargameEngine,
     WargameScenario,
 )
+from pusula.telemetry import TelemetryFrame, compute_tactical_link_budget
+from pusula.marl_swarm import CooperativeMARLTrainer, TacticalGridEnv
+from pusula.maturity_assessment import CompetencyProfile, assess_profile
 
 
 console = Console()
@@ -203,6 +206,72 @@ def run_tactical_demo(query: str = "GPS karıştırmasında sürü seyrüseferi 
     )
 
 
+def run_telemetry_demo() -> None:
+    console.print(Panel("[bold cyan]6. Taktik Telemetri (CRC-16) & RF Bağlantı Bütçesi[/bold cyan]"))
+    frame = TelemetryFrame(
+        sys_id=7,
+        seq=42,
+        lat=39.9208,
+        lon=32.8541,
+        alt_m=1450.0,
+        battery_pct=84.5,
+        mode=2,
+        timestamp_ms=1796293600000,
+    )
+    raw = frame.encode()
+    decoded = TelemetryFrame.decode(raw)
+    clean = compute_tactical_link_budget(
+        distance_km=25.0, freq_mhz=2400.0, tx_power_dbm=33.0, tx_gain_dbi=8.0, rx_gain_dbi=10.0
+    )
+    jammed = compute_tactical_link_budget(
+        distance_km=25.0,
+        freq_mhz=2400.0,
+        tx_power_dbm=33.0,
+        tx_gain_dbi=8.0,
+        rx_gain_dbi=10.0,
+        jammer_power_dbm=43.0,
+        jammer_distance_km=12.0,
+    )
+    console.print(
+        f"CRC-16 Telemetri Çerçevesi ({len(raw)} bayt) -> SysID={decoded.sys_id}, "
+        f"İrtifa={decoded.alt_m:.1f} m, Batarya=%{decoded.battery_pct:.1f}"
+    )
+    console.print(
+        f"Temiz Kanal SNR: [green]{clean.snr_db:.1f} dB ({clean.status})[/green] | "
+        f"Karıştırmalı Kanal SINR: [yellow]{jammed.sinr_db:.1f} dB ({jammed.status})[/yellow]"
+    )
+
+
+def run_marl_demo() -> None:
+    console.print(Panel("[bold cyan]7. Çoklu-Ajan Pekiştirmeli Öğrenme (MARL) Sürü Eğitimi[/bold cyan]"))
+    env = TacticalGridEnv(grid_size=6, num_agents=2)
+    trainer = CooperativeMARLTrainer(env)
+    rep = trainer.train(episodes=120, seed=42)
+    console.print(
+        f"MARL ({rep.episodes} bölüm) -> İlk Ödül: {rep.initial_avg_reward:.2f} → "
+        f"Son Ödül: [green]{rep.final_avg_reward:.2f}[/green] | "
+        f"Başarı Oranı: [bold]%{rep.success_rate * 100:.1f}[/bold]"
+    )
+
+
+def run_assess_demo() -> None:
+    console.print(Panel("[bold cyan]8. SAYZEK Geliştirici Olgunluk Değerlendirmesi[/bold cyan]"))
+    sample = CompetencyProfile(
+        edge_swap_c=78,
+        cpp_rtos=62,
+        cognitive_ew=55,
+        swarm_vslam=70,
+        eo_ir_targeting=80,
+        air_gapped_c2=68,
+    )
+    report = assess_profile(sample)
+    console.print(
+        f"Genel Skor: [bold cyan]{report.overall_score:.1f}/100[/bold cyan] | "
+        f"Seviye: [bold green]Seviye {report.level} — {report.role_title}[/bold green]"
+    )
+    console.print(f"Öncelikli Gelişim Modülleri: {', '.join(report.recommended_modules)}")
+
+
 def run_roadmap_view() -> None:
     table = Table(title="SAYZEK-ATP-PUSULA Geliştirici Olgunluk Modeli")
     table.add_column("Seviye", style="bold cyan")
@@ -221,13 +290,16 @@ def build_parser() -> argparse.ArgumentParser:
         description="SAYZEK-ATP-PUSULA: Savunma Sanayii Yapay Zekâ Doktrini & Referans Simülatör CLI",
     )
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("demo", help="Tüm 5 stratejik odak alanı demolarını uçtan uca çalıştırır")
+    sub.add_parser("demo", help="Tüm odak alanları demolarını uçtan uca çalıştırır")
     sub.add_parser("swap-c", help="Edge-AI SWaP-C ve INT8 niceleme analizini çalıştırır")
     sub.add_parser("ew", help="Bilişsel Elektronik Harp spektrum ve RL demosunu çalıştırır")
     sub.add_parser("swarm", help="Sürü konsensüs ve GPS-Denied EKF demosunu çalıştırır")
     sub.add_parser("eoir", help="EO/IR füzyon, küçük hedef tespiti ve gimbal PID demosunu çalıştırır")
     tactical_p = sub.add_parser("tactical", help="Kapalı ağ doktrin RAG ve harp oyunu COA demosunu çalıştırır")
     tactical_p.add_argument("--query", default="GPS karıştırmasında sürü seyrüseferi nasıl yapılır?")
+    sub.add_parser("telemetry", help="CRC-16 taktik telemetri ve RF bağlantı bütçesi demosunu çalıştırır")
+    sub.add_parser("marl", help="Çoklu-ajan işbirlikçi MARL sürü eğitim demosunu çalıştırır")
+    sub.add_parser("assess", help="Örnek profil için SAYZEK olgunluk değerlendirmesini çalıştırır")
     sub.add_parser("roadmap", help="Geliştirici Olgunluk Modeli (Seviye 1-4) tablosunu gösterir")
     return parser
 
@@ -246,6 +318,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_eoir_demo()
     elif args.command == "tactical":
         run_tactical_demo(args.query)
+    elif args.command == "telemetry":
+        run_telemetry_demo()
+    elif args.command == "marl":
+        run_marl_demo()
+    elif args.command == "assess":
+        run_assess_demo()
     elif args.command == "roadmap":
         run_roadmap_view()
     else:
@@ -254,5 +332,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_swarm_demo()
         run_eoir_demo()
         run_tactical_demo()
+        run_telemetry_demo()
+        run_marl_demo()
+        run_assess_demo()
         run_roadmap_view()
     return 0

@@ -67,6 +67,38 @@ from pusula.opord import (
     TacticalOPORD,
     evaluate_eoir_tracking_sequence,
 )
+from pusula.telemetry import (
+    LinkBudgetResult,
+    TelemetryFrame,
+    compute_tactical_link_budget,
+    crc16_ccitt,
+)
+from pusula.marl_swarm import (
+    CooperativeMARLTrainer,
+    MARLTrainingReport,
+    TacticalGridEnv,
+)
+from pusula.ew_waterfall import (
+    EPPerformanceReport,
+    FrequencyAgilityEP,
+    WaterfallResult,
+    compute_rf_waterfall,
+)
+from pusula.dataset_pipeline import (
+    DatasetStats,
+    SyntheticDatasetBuilder,
+)
+from pusula.vision_metrics import (
+    DetectionEvalReport,
+    compute_iou_xywh,
+    evaluate_detections,
+)
+from pusula.maturity_assessment import (
+    CompetencyProfile,
+    MaturityAssessor,
+    MaturityReport,
+    assess_profile,
+)
 
 __all__ = [
     "__version__",
@@ -119,4 +151,24 @@ __all__ = [
     "DoctrineCitation",
     "TacticalOPORD",
     "OPORDGenerator",
+    "crc16_ccitt",
+    "TelemetryFrame",
+    "LinkBudgetResult",
+    "compute_tactical_link_budget",
+    "TacticalGridEnv",
+    "CooperativeMARLTrainer",
+    "MARLTrainingReport",
+    "WaterfallResult",
+    "compute_rf_waterfall",
+    "FrequencyAgilityEP",
+    "EPPerformanceReport",
+    "DatasetStats",
+    "SyntheticDatasetBuilder",
+    "compute_iou_xywh",
+    "DetectionEvalReport",
+    "evaluate_detections",
+    "CompetencyProfile",
+    "MaturityReport",
+    "MaturityAssessor",
+    "assess_profile",
 ]
