@@ -45,6 +45,10 @@ from pusula.tactical_dss import (
 from pusula.telemetry import TelemetryFrame, compute_tactical_link_budget
 from pusula.marl_swarm import CooperativeMARLTrainer, TacticalGridEnv
 from pusula.maturity_assessment import CompetencyProfile, assess_profile
+from pusula.event_vision import EventCameraSimulator, EventMotionDetector
+from pusula.terrain_nav import TerrainRelativeNavigator, generate_synthetic_dem
+from pusula.isac_sim import OFDMISACSimulator
+from pusula.roe_verifier import NeuroSymbolicROEVerifier, ProposedAction
 
 
 console = Console()
@@ -272,6 +276,57 @@ def run_assess_demo() -> None:
     console.print(f"Öncelikli Gelişim Modülleri: {', '.join(report.recommended_modules)}")
 
 
+def run_vision_2035_demo() -> None:
+    console.print(Panel("[bold cyan]9. Vizyon 2026–2035: Event-Vision, TRN, ISAC & Neuro-Symbolic ROE[/bold cyan]"))
+    ev_sim = EventCameraSimulator(width=128, height=128, seed=42)
+    events = ev_sim.simulate_moving_target(
+        start_pos=(22.0, 38.0),
+        velocity_px_s=(900.0, 420.0),
+        duration_us=30_000,
+        dt_us=200,
+    )
+    ev_det = EventMotionDetector(width=128, height=128, window_us=6_000, tau_us=2_500.0)
+    snaps = ev_det.process_stream(events, step_us=10_000)
+    if snaps:
+        _, est = snaps[-1]
+        console.print(
+            f"Olay Tabanlı Kamera (DVS) -> Merkez: ({est.cx:.1f}, {est.cy:.1f}), "
+            f"Etkin Gecikme: [green]{est.effective_latency_ms:.3f} ms[/green]"
+        )
+
+    dem = generate_synthetic_dem(size=128, seed=42)
+    trn = TerrainRelativeNavigator(dem)
+    loc = trn.localize(true_x=64.0, true_y=64.0, seed=42)
+    console.print(
+        f"GPS-Denied TRN -> Konum Hatası: [green]{loc.error_m:.2f} m[/green] "
+        f"(NCC Güven: {loc.ncc_confidence:.4f})"
+    )
+
+    isac = OFDMISACSimulator()
+    isac_res = isac.simulate(target_range_m=145.0, comm_snr_db=20.0, sensing_snr_db=18.0)
+    console.print(
+        f"ISAC OFDM -> Hız: [cyan]{isac_res.throughput_mbps:.1f} Mbps[/cyan] (BER={isac_res.ber:.4f}) | "
+        f"Eşzamanlı Radar Menzili: {isac_res.estimated_range_m:.2f} m (Hata: {isac_res.range_error_m:.2f} m)"
+    )
+
+    verifier = NeuroSymbolicROEVerifier()
+    verdict = verifier.verify(
+        ProposedAction(
+            action_id="ACT-2035",
+            action_type="KINETIC_ENGAGE",
+            target_confidence=0.94,
+            ood_score=0.12,
+            in_civilian_exclusion_zone=False,
+            collateral_risk=0.05,
+            human_approved=False,
+        )
+    )
+    console.print(
+        f"Neuro-Symbolic ROE -> Durum: [yellow]{verdict.status}[/yellow] "
+        f"(Kurallar: {', '.join(verdict.violated_rules) or 'Yok'})"
+    )
+
+
 def run_roadmap_view() -> None:
     table = Table(title="SAYZEK-ATP-PUSULA Geliştirici Olgunluk Modeli")
     table.add_column("Seviye", style="bold cyan")
@@ -300,6 +355,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("telemetry", help="CRC-16 taktik telemetri ve RF bağlantı bütçesi demosunu çalıştırır")
     sub.add_parser("marl", help="Çoklu-ajan işbirlikçi MARL sürü eğitim demosunu çalıştırır")
     sub.add_parser("assess", help="Örnek profil için SAYZEK olgunluk değerlendirmesini çalıştırır")
+    sub.add_parser("vision2035", help="Event-Vision, TRN, ISAC ve Neuro-Symbolic ROE demosunu çalıştırır")
     sub.add_parser("roadmap", help="Geliştirici Olgunluk Modeli (Seviye 1-4) tablosunu gösterir")
     return parser
 
@@ -324,6 +380,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_marl_demo()
     elif args.command == "assess":
         run_assess_demo()
+    elif args.command == "vision2035":
+        run_vision_2035_demo()
     elif args.command == "roadmap":
         run_roadmap_view()
     else:
@@ -335,5 +393,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_telemetry_demo()
         run_marl_demo()
         run_assess_demo()
+        run_vision_2035_demo()
         run_roadmap_view()
     return 0

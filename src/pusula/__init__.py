@@ -99,6 +99,29 @@ from pusula.maturity_assessment import (
     MaturityReport,
     assess_profile,
 )
+from pusula.event_vision import (
+    Event,
+    EventCameraSimulator,
+    EventMotionDetector,
+    EventMotionEstimate,
+)
+from pusula.terrain_nav import (
+    TRNLocalizationResult,
+    TerrainRelativeNavigator,
+    generate_synthetic_dem,
+    simulate_trn_mission,
+)
+from pusula.isac_sim import (
+    ISACConfig,
+    ISACResult,
+    OFDMISACSimulator,
+)
+from pusula.roe_verifier import (
+    AssuranceVerdict,
+    NeuroSymbolicROEVerifier,
+    ProposedAction,
+    ROEPolicy,
+)
 
 __all__ = [
     "__version__",
@@ -171,4 +194,19 @@ __all__ = [
     "MaturityReport",
     "MaturityAssessor",
     "assess_profile",
+    "Event",
+    "EventMotionEstimate",
+    "EventCameraSimulator",
+    "EventMotionDetector",
+    "TRNLocalizationResult",
+    "generate_synthetic_dem",
+    "TerrainRelativeNavigator",
+    "simulate_trn_mission",
+    "ISACConfig",
+    "ISACResult",
+    "OFDMISACSimulator",
+    "ProposedAction",
+    "AssuranceVerdict",
+    "ROEPolicy",
+    "NeuroSymbolicROEVerifier",
 ]

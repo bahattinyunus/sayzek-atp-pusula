@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070e1a"/>
+      <stop offset="100%" stop-color="#0c1c30"/>
+    </linearGradient>
+    <pattern id="grid2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#173252" stroke-width="0.6" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="340" fill="url(#bg2)"/>
+  <rect width="1280" height="340" fill="url(#grid2)"/>
+  <rect x="20" y="20" width="1240" height="300" rx="12" fill="none" stroke="#1e4976" stroke-width="1.5"/>
+
+  <!-- Left Compass Graphic -->
+  <g transform="translate(180, 170)">
+    <circle cx="0" cy="0" r="86" fill="none" stroke="#1e4976" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="66" fill="none" stroke="#00e5ff" stroke-width="1.2" stroke-dasharray="6 4"/>
+    <polygon points="0,-74 14,-14 74,0 14,14 0,74 -14,14 -74,0 -14,-14" fill="#0d2842" stroke="#00e5ff" stroke-width="1.8"/>
+    <polygon points="0,-74 10,0 0,12 -10,0" fill="#ffb300" opacity="0.9"/>
+    <circle cx="0" cy="0" r="6" fill="#ffffff"/>
+  </g>
+
+  <!-- Center & Right Content -->
+  <g transform="translate(320, 95)">
+    <text x="0" y="0" fill="#ffb300" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="4">AKADEMİK TEZ &amp; AR-GE KATALOĞU + STANDARTLAR</text>
+    <text x="0" y="58" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="2">SAYZEK-ATP R&amp;D COMPASS</text>
+    <text x="0" y="96" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="17">25 Somut Tez Konusu  •  DO-178C / MIL-STD / STANAG  •  Donanım Saha Rehberi  •  70+ Terimlik Sözlük</text>
+
+    <g transform="translate(0, 128)">
+      <rect x="0" y="0" width="195" height="44" rx="8" fill="#0c2239" stroke="#00e5ff" stroke-width="1.2"/>
+      <text x="97" y="27" text-anchor="middle" fill="#00e5ff" font-family="Consolas, monospace" font-size="13" font-weight="700">25 TEZ &amp; AR-GE</text>
+
+      <rect x="215" y="0" width="215" height="44" rx="8" fill="#0c2a2a" stroke="#10b981" stroke-width="1.2"/>
+      <text x="322" y="27" text-anchor="middle" fill="#10b981" font-family="Consolas, monospace" font-size="13" font-weight="700">DO-178C / STANAG</text>
+
+      <rect x="450" y="0" width="215" height="44" rx="8" fill="#2a1d0b" stroke="#ffb300" stroke-width="1.2"/>
+      <text x="557" y="27" text-anchor="middle" fill="#ffb300" font-family="Consolas, monospace" font-size="13" font-weight="700">SWaP-C DONANIM</text>
+
+      <rect x="685" y="0" width="205" height="44" rx="8" fill="#1d1838" stroke="#a78bfa" stroke-width="1.2"/>
+      <text x="787" y="27" text-anchor="middle" fill="#c4b5fd" font-family="Consolas, monospace" font-size="13" font-weight="700">70+ TERİM SÖZLÜK</text>
+    </g>
+  </g>
+</svg>
