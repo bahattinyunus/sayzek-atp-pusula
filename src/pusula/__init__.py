@@ -122,6 +122,34 @@ from pusula.roe_verifier import (
     ProposedAction,
     ROEPolicy,
 )
+from pusula.counter_uas import (
+    AirThreatTrack,
+    CUASDefenseCoordinator,
+    CUASRecommendation,
+    CUASSensorEvidence,
+    fuse_cuas_sensors,
+)
+from pusula.maritime_ida import (
+    COLREGsAvoidanceController,
+    EncounterType,
+    IDASwarmPatrolSimulator,
+    MaritimeMissionSummary,
+    VesselState,
+    classify_colregs_encounter,
+    compute_cpa,
+)
+from pusula.adversarial_defense import (
+    AdversarialImpactReport,
+    MahalanobisOODDetector,
+    apply_adversarial_patch,
+    evaluate_adversarial_patch_defense,
+    median_bilateral_sanitize,
+)
+from pusula.report_generator import (
+    SystemHealthReport,
+    generate_system_health_report,
+    save_health_report,
+)
 
 __all__ = [
     "__version__",
@@ -209,4 +237,24 @@ __all__ = [
     "AssuranceVerdict",
     "ROEPolicy",
     "NeuroSymbolicROEVerifier",
+    "CUASSensorEvidence",
+    "AirThreatTrack",
+    "CUASRecommendation",
+    "fuse_cuas_sensors",
+    "CUASDefenseCoordinator",
+    "VesselState",
+    "EncounterType",
+    "compute_cpa",
+    "classify_colregs_encounter",
+    "COLREGsAvoidanceController",
+    "MaritimeMissionSummary",
+    "IDASwarmPatrolSimulator",
+    "AdversarialImpactReport",
+    "apply_adversarial_patch",
+    "median_bilateral_sanitize",
+    "evaluate_adversarial_patch_defense",
+    "MahalanobisOODDetector",
+    "SystemHealthReport",
+    "generate_system_health_report",
+    "save_health_report",
 ]

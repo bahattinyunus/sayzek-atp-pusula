@@ -13,6 +13,7 @@ def test_cli_demo_commands_succeed() -> None:
         ["marl"],
         ["assess"],
         ["vision2035"],
+        ["health"],
         ["roadmap"],
     ):
         assert main(cmd) == 0

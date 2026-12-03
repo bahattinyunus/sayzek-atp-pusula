@@ -49,6 +49,7 @@ from pusula.event_vision import EventCameraSimulator, EventMotionDetector
 from pusula.terrain_nav import TerrainRelativeNavigator, generate_synthetic_dem
 from pusula.isac_sim import OFDMISACSimulator
 from pusula.roe_verifier import NeuroSymbolicROEVerifier, ProposedAction
+from pusula.report_generator import generate_system_health_report
 
 
 console = Console()
@@ -327,6 +328,18 @@ def run_vision_2035_demo() -> None:
     )
 
 
+def run_health_report_demo() -> None:
+    console.print(Panel("[bold cyan]10. Otomatik Sistem Sağlık & Mühendislik Raporu[/bold cyan]"))
+    rep = generate_system_health_report(seed=42)
+    console.print(
+        f"SWaP-C: [{'green' if rep.swap_c_passed else 'red'}]{rep.swap_c_wcet_ms:.2f} ms[/] | "
+        f"EKF RMSE: [green]{rep.ekf_rmse_m:.2f} m[/green] | "
+        f"TRN Hata: [green]{rep.trn_error_m:.2f} m[/green] | "
+        f"ISAC: [cyan]{rep.isac_throughput_mbps:.1f} Mbps / {rep.isac_range_error_m:.2f} m[/cyan] | "
+        f"ROE HITL: [bold green]{'AKTİF' if rep.roe_hitl_enforced else 'HATA'}[/bold green]"
+    )
+
+
 def run_roadmap_view() -> None:
     table = Table(title="SAYZEK-ATP-PUSULA Geliştirici Olgunluk Modeli")
     table.add_column("Seviye", style="bold cyan")
@@ -356,6 +369,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("marl", help="Çoklu-ajan işbirlikçi MARL sürü eğitim demosunu çalıştırır")
     sub.add_parser("assess", help="Örnek profil için SAYZEK olgunluk değerlendirmesini çalıştırır")
     sub.add_parser("vision2035", help="Event-Vision, TRN, ISAC ve Neuro-Symbolic ROE demosunu çalıştırır")
+    sub.add_parser("health", help="Tüm alt sistemlerin mühendislik sağlık raporunu üretir")
     sub.add_parser("roadmap", help="Geliştirici Olgunluk Modeli (Seviye 1-4) tablosunu gösterir")
     return parser
 
@@ -382,6 +396,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_assess_demo()
     elif args.command == "vision2035":
         run_vision_2035_demo()
+    elif args.command == "health":
+        run_health_report_demo()
     elif args.command == "roadmap":
         run_roadmap_view()
     else:
@@ -394,5 +410,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_marl_demo()
         run_assess_demo()
         run_vision_2035_demo()
+        run_health_report_demo()
         run_roadmap_view()
     return 0
