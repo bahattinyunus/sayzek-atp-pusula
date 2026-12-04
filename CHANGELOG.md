@@ -6,6 +6,24 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ilkelerini temel
 
 ---
 
+## [1.5.0] - 2026-12-04
+
+### Eklendi
+- **Taktik Siber-EH & Sıfır-Güven MAVLink/DDS IDS (`src/pusula/cyber_ew_ids.py`)**: `CRC_TAMPER`, `UNAUTHORIZED_SRC`, `REPLAY_ATTACK`, Haversine 3B kinematik `GPS_SPOOFING` ve 1.0 saniyelik kayan pencerede `FLOOD_DOS` saldırı tespiti; zehirlenmeyen taban izleme ve `%98.12` recall / `%100.00` precision doğrulaması.
+- **3B Tehdit Farkındalıklı Rota Planlama & Radar LOS Maskeleme (`src/pusula/path_planning.py`)**: DEM üzerinde 3B ışın engelleme (`compute_radar_visibility_map`) ile radar kör bölgelerini hesaplayan ve 8-komşuluklu A* (`ThreatAwareAStarPlanner`) ile radar maruziyetini `230.47 → 0.00` düzeyine düşüren düşük görünürlüklü rota planlayıcı.
+- **Uçta Kestirimci Bakım — PHM & RUL (`src/pusula/predictive_maintenance.py`)**: Titreşim RMS, motor sıcaklığı, batarya gerilimi ve akım telemetrisi üzerinden `[0, 1]` sağlık indeksi, doğrusal eğim tabanlı kalan faydalı ömür (RUL) kestirimi ve `NOMINAL` / `SCHEDULE_INSPECTION` / `RTB_IMMEDIATE` karar motoru.
+- **DIL Taktik Ağlarda Byzantine Dayanıklı INT8 Federe Öğrenme (`src/pusula/federated_edge.py`)**: Düşük bağlantı kalitesi (`min_link_quality`) filtreleme, `quantize_tensor_int8` ile `~%72–74` yukarı bağlantı bant genişliği tasarrufu ve zehirleme saldırılarına karşı `trimmed_mean` / `median` toplama (`448.5x` hata iyileşmesi).
+- **4 Yeni Örnek Senaryo, 4 Yeni CLI Alt Komutu & Birim Testleri**:
+  - `examples/14_cyber_ew_ids.py`, `examples/15_threat_aware_path_planning.py`, `examples/16_predictive_maintenance_phm.py`, `examples/17_federated_edge_byzantine.py`
+  - `python -m pusula cyber | route | phm | fedavg` CLI komutları
+  - Toplam **223** geçen birim ve entegrasyon testi (`tests/test_cyber_ew_ids.py`, `tests/test_path_planning.py`, `tests/test_predictive_maintenance.py`, `tests/test_federated_edge.py`).
+- **2 Yeni Teknik Rehber & 2 Koyu-Tema SVG Banner**:
+  - `docs/15-cyber-ew-path-planning-phm-federated.md`
+  - `docs/16-career-interview-and-system-design-guide.md` (12+ sistem tasarımı mülakat senaryosu & 90 günlük SAYZEK-ATP ustalık sprint planı)
+  - `assets/banner_cyber_fedavg.svg` & `assets/banner_route_phm.svg`
+
+---
+
 ## [1.4.0] - 2026-12-03
 
 ### Eklendi

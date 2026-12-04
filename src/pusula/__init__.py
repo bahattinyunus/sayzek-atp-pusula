@@ -1,6 +1,6 @@
 """SAYZEK-ATP-PUSULA: Savunma Sanayii Yapay Zekâ Doktrini ve Referans Algoritma Kütüphanesi."""
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 from pusula.edge_ai import (
     HARDWARE_PRESETS,
@@ -173,6 +173,30 @@ from pusula.dashboard_exporter import (
     export_tactical_dashboard,
     render_tactical_dashboard_html,
 )
+from pusula.cyber_ew_ids import (
+    CyberAlert,
+    PacketRecord,
+    TacticalIDS,
+    simulate_tactical_cyber_attack,
+)
+from pusula.path_planning import (
+    RadarThreatDome,
+    RoutePlanResult,
+    ThreatAwareAStarPlanner,
+    compute_radar_visibility_map,
+)
+from pusula.predictive_maintenance import (
+    PHMStatus,
+    PlatformTelemetrySample,
+    PropulsionPHMEngine,
+    simulate_uav_degradation_profile,
+)
+from pusula.federated_edge import (
+    ByzantineResilientFedAvg,
+    ClientUpdate,
+    FederatedRoundReport,
+    simulate_tactical_federated_learning,
+)
 
 __all__ = [
     "__version__",
@@ -297,4 +321,20 @@ __all__ = [
     "build_dashboard_payload",
     "export_tactical_dashboard",
     "render_tactical_dashboard_html",
+    "CyberAlert",
+    "PacketRecord",
+    "TacticalIDS",
+    "simulate_tactical_cyber_attack",
+    "RadarThreatDome",
+    "RoutePlanResult",
+    "ThreatAwareAStarPlanner",
+    "compute_radar_visibility_map",
+    "PHMStatus",
+    "PlatformTelemetrySample",
+    "PropulsionPHMEngine",
+    "simulate_uav_degradation_profile",
+    "ByzantineResilientFedAvg",
+    "ClientUpdate",
+    "FederatedRoundReport",
+    "simulate_tactical_federated_learning",
 ]

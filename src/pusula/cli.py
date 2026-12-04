@@ -51,6 +51,10 @@ from pusula.isac_sim import OFDMISACSimulator
 from pusula.roe_verifier import NeuroSymbolicROEVerifier, ProposedAction
 from pusula.report_generator import generate_system_health_report
 from pusula.dashboard_exporter import export_tactical_dashboard
+from pusula.cyber_ew_ids import simulate_tactical_cyber_attack
+from pusula.path_planning import RadarThreatDome, ThreatAwareAStarPlanner, compute_radar_visibility_map
+from pusula.predictive_maintenance import PropulsionPHMEngine, simulate_uav_degradation_profile
+from pusula.federated_edge import simulate_tactical_federated_learning
 
 
 console = Console()
@@ -341,6 +345,60 @@ def run_health_report_demo() -> None:
     )
 
 
+def run_cyber_demo() -> None:
+    console.print(Panel("[bold cyan]11. Taktik Siber-EH & Sıfır-Güven MAVLink/DDS IDS[/bold cyan]"))
+    res = simulate_tactical_cyber_attack(seed=42)
+    console.print(
+        f"Paketler: {res['total_packets']} (Zararlı: {res['malicious_packets']}) | "
+        f"Recall: [green]%{res['recall'] * 100:.2f}[/green], Precision: [green]%{res['precision'] * 100:.2f}[/green] | "
+        f"Uyarılar: {res['alert_counts']}"
+    )
+
+
+def run_route_demo() -> None:
+    console.print(Panel("[bold cyan]12. 3B Tehdit Farkındalıklı Rota Planlama & Radar LOS Maskeleme[/bold cyan]"))
+    dem = generate_synthetic_dem(size=64, seed=42)
+    radar_xy = (32, 32)
+    vis = compute_radar_visibility_map(dem, radar_xy=radar_xy, max_range_cells=32.0)
+    threats = [RadarThreatDome(x=32, y=32, radius_cells=22.0, lethal_weight=10.0)]
+    planner = ThreatAwareAStarPlanner(dem, cell_size_m=25.0)
+    naive = planner.plan((6, 6), (57, 57), threats=threats, radar_visibility=vis, threat_penalty=0.0)
+    safe = planner.plan((6, 6), (57, 57), threats=threats, radar_visibility=vis, threat_penalty=12.0)
+    console.print(
+        f"Naif Rota -> Mesafe: {naive.total_distance_m:.1f} m, Maruziyet: [red]{naive.threat_exposure:.2f}[/red], "
+        f"Maskeli: %{naive.terrain_masked_ratio * 100:.1f}"
+    )
+    console.print(
+        f"Düşük Görünürlüklü Rota -> Mesafe: {safe.total_distance_m:.1f} m, Maruziyet: [green]{safe.threat_exposure:.2f}[/green], "
+        f"Maskeli: [green]%{safe.terrain_masked_ratio * 100:.1f}[/green]"
+    )
+
+
+def run_phm_demo() -> None:
+    console.print(Panel("[bold cyan]13. Uçta Kestirimci Bakım (PHM) & RUL Kestirimi[/bold cyan]"))
+    samples = simulate_uav_degradation_profile(cycles=80, seed=42)
+    engine = PropulsionPHMEngine()
+    early = engine.assess(samples[:20])
+    mid = engine.assess(samples[:45])
+    late = engine.assess(samples)
+    console.print(
+        f"Döngü 20: HI={early.health_index:.2f} RUL={early.estimated_rul_cycles:.1f} ([green]{early.maintenance_action}[/green]) | "
+        f"Döngü 45: HI={mid.health_index:.2f} RUL={mid.estimated_rul_cycles:.1f} ([yellow]{mid.maintenance_action}[/yellow]) | "
+        f"Döngü 80: HI={late.health_index:.2f} RUL={late.estimated_rul_cycles:.1f} ([red]{late.maintenance_action}[/red])"
+    )
+
+
+def run_fedavg_demo() -> None:
+    console.print(Panel("[bold cyan]14. DIL Taktik Ağlarda Byzantine Dayanıklı INT8 Federe Öğrenme[/bold cyan]"))
+    res = simulate_tactical_federated_learning(num_nodes=7, byzantine_nodes=1, rounds=10, dim=64, seed=42)
+    console.print(
+        f"FedAvg Hata: [red]{res['fedavg_final_error']:.4f}[/red] vs. "
+        f"Trimmed-Mean Hata: [green]{res['trimmed_mean_final_error']:.4f}[/green] "
+        f"([bold]{res['error_reduction_ratio']:.1f}x[/bold] iyileşme) | "
+        f"INT8 Bant Tasarrufu: [cyan]%{res['bandwidth_savings_pct']:.2f}[/cyan]"
+    )
+
+
 def run_roadmap_view() -> None:
     table = Table(title="SAYZEK-ATP-PUSULA Geliştirici Olgunluk Modeli")
     table.add_column("Seviye", style="bold cyan")
@@ -371,6 +429,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("assess", help="Örnek profil için SAYZEK olgunluk değerlendirmesini çalıştırır")
     sub.add_parser("vision2035", help="Event-Vision, TRN, ISAC ve Neuro-Symbolic ROE demosunu çalıştırır")
     sub.add_parser("health", help="Tüm alt sistemlerin mühendislik sağlık raporunu üretir")
+    sub.add_parser("cyber", help="Taktik Siber-EH MAVLink/DDS IDS demosunu çalıştırır")
+    sub.add_parser("route", help="3B tehdit farkındalıklı A* ve radar LOS maskeleme demosunu çalıştırır")
+    sub.add_parser("phm", help="Uçta kestirimci bakım (PHM) ve RUL kestirim demosunu çalıştırır")
+    sub.add_parser("fedavg", help="Byzantine dayanıklı INT8 federe öğrenme demosunu çalıştırır")
     dash_p = sub.add_parser("dashboard", help="Kapalı ağ (Air-Gapped) HTML5 taktik komuta paneli üretir")
     dash_p.add_argument("--output", default="dashboard/tactical_dashboard.html")
     sub.add_parser("roadmap", help="Geliştirici Olgunluk Modeli (Seviye 1-4) tablosunu gösterir")
@@ -401,6 +463,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_vision_2035_demo()
     elif args.command == "health":
         run_health_report_demo()
+    elif args.command == "cyber":
+        run_cyber_demo()
+    elif args.command == "route":
+        run_route_demo()
+    elif args.command == "phm":
+        run_phm_demo()
+    elif args.command == "fedavg":
+        run_fedavg_demo()
     elif args.command == "dashboard":
         out = export_tactical_dashboard(args.output)
         console.print(f"[green]Air-Gapped HTML5 Taktik Komuta Paneli oluşturuldu:[/green] {out}")
@@ -417,5 +487,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         run_assess_demo()
         run_vision_2035_demo()
         run_health_report_demo()
+        run_cyber_demo()
+        run_route_demo()
+        run_phm_demo()
+        run_fedavg_demo()
         run_roadmap_view()
     return 0
